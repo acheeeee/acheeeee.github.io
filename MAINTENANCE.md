@@ -9,8 +9,8 @@
 動任何 UI 檔案之前依序讀：
 
 1. **`PRODUCT.md`** — 產品事實：給誰看、什麼是真的、什麼絕對不能編。標「未定／待提供」的是開放問題，**去問使用者，不要自己填**。
-2. **`.impeccable/surfaces/src-pages-index-astro.md`** — 首頁的方向契約與改版紀錄。**目前的視覺權威在這裡與程式碼。**
-3. **`DESIGN.md`** — ⚠️ 已過時，描述的是被捨棄的復古紙張世界。重寫前不要照它做。
+2. **`.impeccable/surfaces/src-pages-index-astro.md`** — 首頁的方向契約與改版紀錄。**視覺權威是程式碼、這份與 `DESIGN.md`。**
+3. **`DESIGN.md`** — 目前的視覺世界：token、字體、版面、元件、該做與不該做的事（2026-11-11 依程式碼重寫）。數值以 `src/styles/global.css` 為準。
 4. **`AGENTS.md`** — agent 規則。
 
 記在這些檔案裡的決策大於你的新想法。要偏離就先說、取得同意、再更新檔案。
@@ -252,7 +252,7 @@ node scripts/shoot.mjs "http://localhost:4411/" .impeccable/review/mobile.png   
 
 | 項目 | 狀態 |
 |---|---|
-| DESIGN.md 整份重寫成目前的世界 | 待做 |
+| DESIGN.md 整份重寫成目前的世界 | 2026-11-11 完成 |
 | 波形是合成的，不是真實錄音 | 待使用者提供音檔 |
 | 「即時系統」沒有正式名稱與說明 | 待使用者提供 |
 | og:image | 沒有，分享連結只有文字卡 |
