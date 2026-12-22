@@ -193,7 +193,7 @@ export const WORK: WorkEntry[] = [
     // 進度清單已移除。使用者同一天改要詳細一點：方法、實際使用的模型、流程都寫在 details，
     // 依 COALA_reproduce 的程式碼與實驗紀錄整理（Conv 轉接器版）。
     // 這是重現別人的論文（Guo, Yan, Lo & Chen, NTNU · arXiv:2607.08117），不得寫成自己的論文。
-    // 數字只代表「不給候選詞清單」（w/o Biasing）的結果，不要寫成全面追平或超越論文。
+    // 實測數字（B-WER、總參數量）2026-12-22 使用者要求先拿掉，等 Conv 版全部跑完、核對過再補（見 PRODUCT.md）。
     id: 'coala',
     status: 'closed',
     primary: false,
@@ -203,9 +203,9 @@ export const WORK: WorkEntry[] = [
     },
     summary: {
       'zh-Hant':
-        '語音辨識常把專有名詞這類罕見詞認錯。COALA 把一份候選詞清單交給語音語言模型，先替每個詞打分、只留下可能出現的，藉此提高罕見詞的辨識率。不給清單時，我們的罕見詞錯誤率（B-WER）在 LibriSpeech test-clean 與論文同為 23.39%，test-other 為 39.09%（論文 39.49%）；不過我們的模型較大，約 793M 參數，論文所列為 777M。',
+        '語音辨識常把專有名詞這類罕見詞認錯。COALA 把一份候選詞清單交給語音語言模型，先替每個詞打分、只留下可能出現的，藉此提高罕見詞的辨識率。',
       en:
-        'Speech recognisers often get rare words such as domain-specific names wrong. COALA gives a speech-augmented language model a list of candidate words, scores each one, and keeps only those likely to occur. Without the list, our rare-word error rate (B-WER) matches the paper’s 23.39% on LibriSpeech test-clean and is 39.09% on test-other (paper: 39.49%), though our model is larger: about 793M parameters against the 777M reported in the paper.',
+        'Speech recognisers often get rare words such as domain-specific names wrong. COALA gives a speech-augmented language model a list of candidate words, scores each one, and keeps only those likely to occur.',
     },
     // 已完成的格子不顯示出處；留著給之後查。
     source: {
@@ -253,12 +253,12 @@ export const WORK: WorkEntry[] = [
         },
       },
       {
-        heading: { 'zh-Hant': '目前的結果', en: 'Where the results stand' },
+        heading: { 'zh-Hant': '目前的進度', en: 'Where it stands' },
         body: {
           'zh-Hant':
-            '第一版的轉接器只有一層線性層，罕見詞錯誤率明顯比論文高。改成參考論文作者公開程式的卷積架構、重練第一階段之後，不給清單的結果才接近論文，也就是上面寫的數字，用論文作者的評分程式計算。第二階段要接上新的第一階段重跑，有清單的完整結果之後補上。',
+            '第一版的轉接器只有一層線性層。後來改成參考論文作者公開程式的卷積架構，用它重練了第一階段，現在接著重練第二階段。評估數字等全部跑完、核對過之後再補上。',
           en:
-            'Our first adapter was a single linear layer, and its rare-word error rate was clearly worse than the paper’s. After switching to a convolutional design based on the authors’ released code and retraining stage 1, the no-list results came close to the paper; those are the figures above, computed with the authors’ own scoring script. Stage 2 still has to be rerun on the new stage 1, and the full results with a list will follow.',
+            'Our first adapter was a single linear layer. We have since switched to a convolutional design based on the authors’ released code and retrained stage 1 with it; stage 2 is now being retrained on top. Evaluation figures will be added once every run has finished and been checked.',
         },
       },
     ],

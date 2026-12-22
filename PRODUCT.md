@@ -87,9 +87,9 @@ web
   Jhih-Rong Guo, Bi-Cheng Yan, Tien-Hong Lo, Berlin Chen（National Taiwan Normal University），
   *COALA: Robust Contextualized Speech-augmented Language Modeling for ASR via Contrastive Regularizer and Biasing Score Estimation*，
   arXiv:2607.08117。這是**重現別人的論文**，不得寫成自己的論文。Repo：`https://github.com/acheeeee/COALA_reproduce`（公開）。
-  可公開的數字**只有**：不給候選詞清單（w/o Biasing）時，罕見詞錯誤率 B-WER 在 LibriSpeech test-clean 為 23.39%（論文 23.39%）、test-other 為 39.09%（論文 39.49%）；模型約 793M 參數（論文 777M）。條件：LibriSpeech 960 小時訓練、用論文作者的評分程式計算。提到這組數字時要一起寫模型比較大，**不得**寫成「全面追平」或「超越論文」。
+  **數字先不公開**（使用者 2026-12-22）：等 Conv 版全部跑完、評分套件的版本確認過，才把數字放回網站。以下是當時回傳的數字，可能小幅變動，在那之前**不得**寫上網站：不給候選詞清單（w/o Biasing）時，罕見詞錯誤率 B-WER 在 LibriSpeech test-clean 為 23.39%（論文 23.39%）、test-other 為 39.09%（論文 39.49%）；模型約 793M 參數（論文 777M）。條件：LibriSpeech 960 小時訓練、用論文作者的評分程式計算。提到這組數字時要一起寫模型比較大，**不得**寫成「全面追平」或「超越論文」。
   實際做法（2026-12-22 依 repo 程式碼與實驗紀錄整理，網站的詳細段落以此為準）：Whisper-large-v2 encoder（636.8M，凍結）＋ SmolLM2-135M-Instruct（134.5M，凍結）；**Conv 轉接器**（20.96M，三層卷積＋MLP＋兩層 Conv-Branchformer，參考論文作者公開的程式）、字元 CTC、兩組 LoRA（轉寫、打分）、打分用兩層 MLP。第一階段每句 10 個候選詞（最多 5 個有出現），第二階段每句 120 個、DPD-Loss；推論取前 10 名且要高過 `<unbiased>` 門檻。
-  **還沒完成**：上面的 B-WER 是 Conv 版「不給清單」的結果；第二階段還沒接上 Conv 的第一階段重練，有清單的完整結果還沒有，**不得**拿舊的 Linear 版數字混著寫。使用者 2026-12-22 要求重跑並上傳，由 `~/Desktop/Paper/COALA_reproduce` 的 session「COALA Conv 版完整實驗與上傳」處理；GitHub 目前公開的 `RESULTS.md` 仍是 Linear 版（同條件 34.51%／49.46%）。跑完後更新網站的「目前的結果」段落。
+  **還沒完成**：上面的 B-WER 是 Conv 版「不給清單」的結果；第二階段還沒接上 Conv 的第一階段重練，有清單的完整結果還沒有，**不得**拿舊的 Linear 版數字混著寫。使用者 2026-12-22 要求重跑並上傳，由 `~/Desktop/Paper/COALA_reproduce` 的 session「COALA Conv 版完整實驗與上傳」處理；GitHub 目前公開的 `RESULTS.md` 仍是 Linear 版（同條件 34.51%／49.46%）。跑完後把數字放回說明，並更新網站的「目前的進度」段落。
 - **2026 新北市 AI 智慧城市黑客松競賽**，未獲獎。使用者決定頁面上**不特別寫出**「未獲獎」；但仍**不得**用任何措辭讓它讀起來像得獎、入圍或獲獎。
   作品：為新北市法制局做的訴願案 AI 輔助系統（進件 PDF 欄位擷取、法規推薦與新舊法時效提示、歷史相似案例比對、決定書草稿）。
   技術：BM25（jieba）＋ Gemini embedding 混合檢索、Python／FastAPI、Vue 前端；引用法條一律取自知識庫原文。
