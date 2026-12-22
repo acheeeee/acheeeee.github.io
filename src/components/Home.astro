@@ -6,7 +6,7 @@
  * 滑鼠滾輪的上下會被轉成左右；觸控板與觸控螢幕本來就能橫向滑。
  *
  * 顏色規則（使用者指定，見 MAINTENANCE.md）：
- *   藍色 = 研究方向、現在的主要計畫（WORK 裡 primary: true 的那一筆）、聯絡。
+ *   藍色 = 現在的主要計畫（WORK 裡 primary: true 的那一筆，可能沒有）、聯絡。
  *   其他專題、side project、已完成的一律白色。
  */
 import TopBar from './TopBar.astro';
@@ -28,15 +28,31 @@ const primary = WORK.filter((w) => w.status === 'active' && w.primary);
 const sideActive = WORK.filter((w) => w.status === 'active' && !w.primary);
 const closed = WORK.filter((w) => w.status === 'closed');
 
-/* 白色工作欄。每欄兩格（使用者指定）：已完成的兩筆一欄，單數時補一格空白（裡面有小狗），欄底才不會凹一個洞。
-   其他進行中的（例如即時系統）放在藍色主要計畫的下面（使用者 2026-10-25 指定）。 */
+/* 工作欄。每欄兩格（使用者指定）。
+   第一欄：上面是現在的主要計畫（藍），下面是其他進行中的（例如即時系統，使用者 2026-10-25 指定）。
+   沒有主要計畫時，最近完成的那一筆（灰底虛線）留在上面，即時系統才不會自己佔一欄；
+   下一筆 primary: true 進來後，它會自動排回後面的已完成欄。
+   之後的欄：已完成的兩筆一欄，單數時補一格空白（裡面有小狗），欄底才不會凹一個洞。 */
 type WorkCell =
-  | { kind: 'closed'; entry: (typeof WORK)[number]; grow: number }
+  | { kind: 'primary' | 'side' | 'closed'; entry: (typeof WORK)[number]; grow: number }
   | { kind: 'filler'; grow: number };
 
+const lead = primary.length === 0 && sideActive.length > 0 ? closed.slice(0, 1) : [];
+const rest = closed.slice(lead.length);
+
 const workCols: Array<{ cls: string; cells: WorkCell[] }> = [];
-for (let i = 0; i < closed.length; i += 2) {
-  const pair = closed.slice(i, i + 2);
+if (primary.length > 0 || sideActive.length > 0) {
+  workCols.push({
+    cls: primary.length > 0 ? 'col--primary' : 'col--work',
+    cells: [
+      ...primary.map((entry) => ({ kind: 'primary' as const, entry, grow: 1 })),
+      ...lead.map((entry) => ({ kind: 'closed' as const, entry, grow: 1 })),
+      ...sideActive.map((entry) => ({ kind: 'side' as const, entry, grow: 0 })),
+    ],
+  });
+}
+for (let i = 0; i < rest.length; i += 2) {
+  const pair = rest.slice(i, i + 2);
   workCols.push({
     cls: i === 0 ? 'col--work' : 'col--closed',
     cells:
@@ -146,77 +162,9 @@ const photoAlt = en
       </Panel>
     </div>
 
-    {/* ---- 欄 3：現在的主要計畫（藍，放不下就點開）+ 下面是其他進行中的（白，高度貼合內容） ---- */}
-    <div class="col col--primary">
-      {
-        primary.map((entry, i) => (
-          <Panel accent id={i === 0 ? 'work' : undefined}>
-            <div class="fold" data-more="false">
-              <h2 class="h h--lg fold__title">
-                <button class="fold__toggle" type="button" aria-expanded="false" aria-controls={`fold-${entry.id}`} disabled>
-                  <span>{entry.title[locale]}</span>
-                  <span class="mono fold__hint" aria-hidden="true">
-                    <span class="fold__hint-open">{L.expand} ↓</span>
-                    <span class="fold__hint-close">{L.collapse} ↑</span>
-                  </span>
-                </button>
-              </h2>
-              <div class="fold__body" id={`fold-${entry.id}`}>
-                {entry.summary[locale] && <p class="body">{entry.summary[locale]}</p>}
-                <dl class="fields fields--row">
-                  <div class="fields__row">
-                    <dt class="tag">{L.status}</dt>
-                    <dd class="mono fields__val fields__val--mono">{t.statusLabel.active}</dd>
-                  </div>
-                  {entry.source && (
-                    <div class="fields__row">
-                      <dt class="tag">{L.source}</dt>
-                      <dd class="fields__val">
-                        <a href={entry.source.href} rel="noopener noreferrer" target="_blank">{entry.source.label}</a>
-                      </dd>
-                    </div>
-                  )}
-                </dl>
-                {entry.progress && (
-                  <div class="progress">
-                    <p class="tag progress__head">
-                      {L.progress} · <span class="mono">{entry.progress.asOf}</span>
-                    </p>
-                    <ol class="progress__list">
-                      {entry.progress.items.map((item) => (
-                        <li class="progress__item" data-state={item.state}>
-                          <span class="mono progress__state">{L.state[item.state]}</span>
-                          <span>{item.text[locale]}</span>
-                        </li>
-                      ))}
-                    </ol>
-                  </div>
-                )}
-              </div>
-              <p class="mono fold__more" aria-hidden="true">⋯</p>
-            </div>
-          </Panel>
-        ))
-      }
-      {
-        sideActive.map((entry, i) => (
-          <Panel grow={0} id={primary.length === 0 && i === 0 ? 'work' : undefined}>
-            <h2 class="h">{entry.title[locale]}</h2>
-            {entry.summary[locale] && <p class="body body--sm">{entry.summary[locale]}</p>}
-            <dl class="fields">
-              <div class="fields__row">
-                <dt class="tag">{L.status}</dt>
-                <dd class="mono fields__val fields__val--mono">{t.statusLabel.active}</dd>
-              </div>
-            </dl>
-          </Panel>
-        ))
-      }
-    </div>
-
-    {/* ---- 欄 4 起：其他進行中 + 已完成（白），每欄兩格，單數補空白格 ---- */}
+    {/* ---- 欄 3 起：主要計畫（藍）、其他進行中與已完成（白），每欄兩格，單數補空白格；排法見上方 workCols ---- */}
     {
-      workCols.map((col) => (
+      workCols.map((col, c) => (
         <div class={`col ${col.cls}`}>
           {col.cells.map((cell, i) =>
             cell.kind === 'filler' ? (
@@ -228,6 +176,64 @@ const photoAlt = en
                   <img class="dogrun__ball" src={ball.src} width={ball.width} height={ball.height} alt="" decoding="async" />
                   <img class="dogrun__dog" src={dog.src} width={dog.width} height={dog.height} alt="" decoding="async" />
                 </div>
+              </Panel>
+            ) : cell.kind === 'primary' ? (
+              <Panel accent grow={cell.grow} id={c === 0 && i === 0 ? 'work' : undefined}>
+                <div class="fold" data-more="false">
+                  <h2 class="h h--lg fold__title">
+                    <button class="fold__toggle" type="button" aria-expanded="false" aria-controls={`fold-${cell.entry.id}`} disabled>
+                      <span>{cell.entry.title[locale]}</span>
+                      <span class="mono fold__hint" aria-hidden="true">
+                        <span class="fold__hint-open">{L.expand} ↓</span>
+                        <span class="fold__hint-close">{L.collapse} ↑</span>
+                      </span>
+                    </button>
+                  </h2>
+                  <div class="fold__body" id={`fold-${cell.entry.id}`}>
+                    {cell.entry.summary[locale] && <p class="body">{cell.entry.summary[locale]}</p>}
+                    <dl class="fields fields--row">
+                      <div class="fields__row">
+                        <dt class="tag">{L.status}</dt>
+                        <dd class="mono fields__val fields__val--mono">{t.statusLabel.active}</dd>
+                      </div>
+                      {cell.entry.source && (
+                        <div class="fields__row">
+                          <dt class="tag">{L.source}</dt>
+                          <dd class="fields__val">
+                            <a href={cell.entry.source.href} rel="noopener noreferrer" target="_blank">{cell.entry.source.label}</a>
+                          </dd>
+                        </div>
+                      )}
+                    </dl>
+                    {cell.entry.progress && (
+                      <div class="progress">
+                        <p class="tag progress__head">
+                          {L.progress} · <span class="mono">{cell.entry.progress.asOf}</span>
+                        </p>
+                        <ol class="progress__list">
+                          {cell.entry.progress.items.map((item) => (
+                            <li class="progress__item" data-state={item.state}>
+                              <span class="mono progress__state">{L.state[item.state]}</span>
+                              <span>{item.text[locale]}</span>
+                            </li>
+                          ))}
+                        </ol>
+                      </div>
+                    )}
+                  </div>
+                  <p class="mono fold__more" aria-hidden="true">⋯</p>
+                </div>
+              </Panel>
+            ) : cell.kind === 'side' ? (
+              <Panel grow={cell.grow} id={primary.length === 0 && c === 0 && i === lead.length ? 'work' : undefined}>
+                <h2 class="h">{cell.entry.title[locale]}</h2>
+                {cell.entry.summary[locale] && <p class="body body--sm">{cell.entry.summary[locale]}</p>}
+                <dl class="fields">
+                  <div class="fields__row">
+                    <dt class="tag">{L.status}</dt>
+                    <dd class="mono fields__val fields__val--mono">{t.statusLabel.active}</dd>
+                  </div>
+                </dl>
               </Panel>
             ) : (
               <Panel closed grow={cell.grow}>
@@ -261,6 +267,21 @@ const photoAlt = en
                     </div>
                   )}
                 </dl>
+                {cell.entry.details?.map((d) => {
+                  const body = d.body[locale];
+                  return (
+                    <section class="fold__section">
+                      <h3 class="fold__h">{d.heading[locale]}</h3>
+                      {Array.isArray(body) ? (
+                        <ol class="body body--sm fold__steps">
+                          {body.map((step) => <li>{step}</li>)}
+                        </ol>
+                      ) : (
+                        <p class="body body--sm">{body}</p>
+                      )}
+                    </section>
+                  );
+                })}
                 </div>
                 <p class="mono fold__more" aria-hidden="true">⋯</p>
                 </div>
@@ -1127,6 +1148,28 @@ const photoAlt = en
     scrollbar-width: thin;
   }
 
+  /* 詳細段落（例如 COALA 的方法、模型、流程） */
+  .fold__section {
+    margin-top: var(--space-5);
+  }
+
+  .fold__h {
+    margin: 0 0 var(--space-2);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .fold__steps {
+    margin: 0;
+    padding-left: 1.5em;
+    list-style: decimal;
+  }
+
+  .fold__steps li + li {
+    margin-top: var(--space-2);
+  }
+
   .fold__more {
     display: none;
     flex: none;
@@ -1415,8 +1458,14 @@ const photoAlt = en
         if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
 
         // 格子內容自己還能上下捲的話，先讓它捲
-        const inner = (e.target as HTMLElement).closest?.('.panel__body') as HTMLElement | null;
-        if (inner && inner.scrollHeight > inner.clientHeight + 1) {
+        // 展開的格子是裡面那層在捲（.fold__body、閱讀紀錄的 .list），不是 .panel__body，所以由內往外找真的能捲的那一層；
+        // 收合時那層是 overflow: hidden，不能算，滾輪照樣左右移動頁面
+        let inner = e.target as HTMLElement | null;
+        while (inner && inner !== track) {
+          if (inner.scrollHeight > inner.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(inner).overflowY)) break;
+          inner = inner.parentElement;
+        }
+        if (inner && inner !== track) {
           const atTop = inner.scrollTop <= 0 && e.deltaY < 0;
           const atBottom = inner.scrollTop + inner.clientHeight >= inner.scrollHeight - 1 && e.deltaY > 0;
           if (!atTop && !atBottom) return;

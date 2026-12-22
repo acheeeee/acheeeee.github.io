@@ -55,6 +55,11 @@ export interface WorkEntry {
   period: Record<Locale, string> | null;
   /** 作者，照原文寫法；沒有就省略 */
   authors?: string | null;
+  /**
+   * 詳細段落（可選），接在說明與連結後面，放不下時點開才看得到。
+   * body 是字串就顯示成一段，是陣列就顯示成有順序的步驟。只寫查證過的內容。
+   */
+  details?: Array<{ heading: Record<Locale, string>; body: Record<Locale, string | string[]> }>;
 }
 
 export interface ReadingEntry {
@@ -184,71 +189,79 @@ export const STRINGS: Record<Locale, Strings> = {
  */
 export const WORK: WorkEntry[] = [
   {
+    // 來源：使用者 2026-12-22 用 templates/project-update.md 填好的回傳（結案）。
+    // 進度清單已移除。使用者同一天改要詳細一點：方法、實際使用的模型、流程都寫在 details，
+    // 依 COALA_reproduce 的程式碼與實驗紀錄整理（Conv 轉接器版）。
+    // 這是重現別人的論文（Guo, Yan, Lo & Chen, NTNU · arXiv:2607.08117），不得寫成自己的論文。
+    // 數字只代表「不給候選詞清單」（w/o Biasing）的結果，不要寫成全面追平或超越論文。
     id: 'coala',
-    status: 'active',
-    primary: true,
+    status: 'closed',
+    primary: false,
     title: {
       'zh-Hant': 'COALA 論文重現',
       en: 'Reproducing COALA',
     },
     summary: {
       'zh-Hant':
-        '重現一套把外部實體知識接進語音辨識的 contextual biasing 方法，目標是在多實體語句上穩定地認出領域專有名詞。',
+        '語音辨識常把專有名詞這類罕見詞認錯。COALA 把一份候選詞清單交給語音語言模型，先替每個詞打分、只留下可能出現的，藉此提高罕見詞的辨識率。不給清單時，我們的罕見詞錯誤率（B-WER）在 LibriSpeech test-clean 與論文同為 23.39%，test-other 為 39.09%（論文 39.49%）；不過我們的模型較大，約 793M 參數，論文所列為 777M。',
       en:
-        'Reproducing a contextual biasing method that feeds external entity knowledge into an ASR system, aimed at recognising domain-specific names in multi-entity utterances.',
+        'Speech recognisers often get rare words such as domain-specific names wrong. COALA gives a speech-augmented language model a list of candidate words, scores each one, and keeps only those likely to occur. Without the list, our rare-word error rate (B-WER) matches the paper’s 23.39% on LibriSpeech test-clean and is 39.09% on test-other (paper: 39.49%), though our model is larger: about 793M parameters against the 777M reported in the paper.',
     },
+    // 已完成的格子不顯示出處；留著給之後查。
     source: {
       label: 'Guo, Yan, Lo & Chen, NTNU · arXiv:2607.08117',
       href: 'https://arxiv.org/abs/2607.08117',
     },
-    // 來源：使用者 2026-10-03 的進度回報，濃縮成一行一件事
-    progress: {
-      asOf: '2026-10-03',
-      items: [
-        {
-          state: 'done',
-          text: {
-            'zh-Hant': '資料層：LibriSpeech 訓練集 961 小時，與論文的 960 小時吻合',
-            en: 'Data layer: 961 h of LibriSpeech training audio, matching the paper’s 960 h',
-          },
-        },
-        {
-          state: 'done',
-          text: {
-            'zh-Hant': '稀有詞抽取以官方參考檔驗證，2620／2620 句完全一致',
-            en: 'Rare-word extraction checked against the official reference: 2,620 / 2,620 match',
-          },
-        },
-        {
-          state: 'done',
-          text: {
-            'zh-Hant': '重現論文 Figure 1 的多實體分布統計',
-            en: 'Reproduced the multi-entity distribution from the paper’s Figure 1',
-          },
-        },
-        {
-          state: 'done',
-          text: {
-            'zh-Hant': 'Biasing list 產生器，固定 seed 可重現',
-            en: 'Biasing-list generator, reproducible with a fixed seed',
-          },
-        },
-        {
-          state: 'now',
-          text: {
-            'zh-Hant': 'Audio adapter 與 CTC 模組',
-            en: 'Audio adapter and CTC module',
-          },
-        },
-        {
-          state: 'next',
-          text: {
-            'zh-Hant': '兩階段訓練，再以 BTI／Recall／WER 評估',
-            en: 'Two-stage training, then BTI / Recall / WER evaluation',
-          },
-        },
-      ],
+    repo: {
+      label: 'acheeeee/COALA_reproduce',
+      href: 'https://github.com/acheeeee/COALA_reproduce',
     },
+    details: [
+      {
+        heading: { 'zh-Hant': '方法', en: 'Method' },
+        body: {
+          'zh-Hant':
+            '候選詞清單可能有幾千個詞，全部交給語言模型會超過它能讀的長度，也會干擾辨識。COALA 的做法是先挑再認：替清單裡每個詞打分，判斷它有沒有出現在這段語音裡，只留下分數最高、而且高過「都沒出現」這條門檻的詞，最多 10 個，再帶著這幾個詞轉寫。打分模型用論文提出的 DPD-Loss 訓練，把每個詞當成獨立的是非題，所以一句話裡有好幾個罕見詞也能處理。',
+          en:
+            'A candidate list can hold thousands of words: too long for the language model to read, and distracting even when it fits. COALA picks first and transcribes second. It scores every word on the list for whether it was spoken, keeps at most the 10 highest that also beat a “none of these” threshold, and transcribes with only those as hints. The scorer is trained with the paper’s DPD-Loss, which treats each word as its own yes-or-no question, so one utterance can contain several rare words.',
+        },
+      },
+      {
+        heading: { 'zh-Hant': '使用的模型', en: 'Models' },
+        body: {
+          'zh-Hant':
+            '聽語音的是 Whisper-large-v2 的 encoder（約 637M 參數），產生文字的是 SmolLM2-135M-Instruct，兩個本體都凍結不訓練。實際訓練的是中間的轉接器（約 21M 參數，卷積加兩層 Conv-Branchformer），負責把語音特徵轉成語言模型讀得懂的向量。語言模型另外掛兩組 LoRA，一組學轉寫，一組學打分；打分那組再接一個兩層的小網路輸出分數。',
+          en:
+            'The Whisper-large-v2 encoder (about 637M parameters) listens, and SmolLM2-135M-Instruct writes the text; both stay frozen. What we train is the adapter between them (about 21M parameters: convolutions plus two Conv-Branchformer layers), which turns speech features into vectors the language model can read. The language model also carries two sets of LoRA weights, one for transcribing and one for scoring, and a small two-layer network turns the scoring output into a number.',
+        },
+      },
+      {
+        heading: { 'zh-Hant': '流程', en: 'Pipeline' },
+        body: {
+          'zh-Hant': [
+            '準備資料：用 LibriSpeech 960 小時的語音，不在 5,000 個常用字裡的字算罕見詞，再混入沒出現的詞組成候選清單。',
+            '第一階段，學轉寫：每句附 10 個候選詞，其中最多 5 個真的有出現，訓練轉接器和第一組 LoRA。同時加上 CTC 損失，讓轉接器學會對齊，並去掉沒有聲音內容的位置。',
+            '第二階段，學打分：固定第一階段的成果，每句配 120 個候選詞，只訓練第二組 LoRA 和打分的小網路。',
+            '推論：先替整份清單打分，挑出最多 10 個詞，再帶著它們轉寫一次。',
+          ],
+          en: [
+            'Prepare the data: 960 hours of LibriSpeech. Words outside a list of 5,000 common ones count as rare, and words that were not spoken are mixed in to form candidate lists.',
+            'Stage 1, learn to transcribe: each utterance comes with 10 candidates, at most 5 of them actually spoken. This trains the adapter and the first LoRA set. A CTC loss alongside teaches the adapter alignment, and positions with no speech content are dropped.',
+            'Stage 2, learn to score: stage 1 is fixed, each utterance gets 120 candidates, and only the second LoRA set and the scoring network are trained.',
+            'Inference: score the whole list, pick at most 10 words, then transcribe once with them as hints.',
+          ],
+        },
+      },
+      {
+        heading: { 'zh-Hant': '目前的結果', en: 'Where the results stand' },
+        body: {
+          'zh-Hant':
+            '第一版的轉接器只有一層線性層，罕見詞錯誤率明顯比論文高。改成參考論文作者公開程式的卷積架構、重練第一階段之後，不給清單的結果才接近論文，也就是上面寫的數字，用論文作者的評分程式計算。第二階段要接上新的第一階段重跑，有清單的完整結果之後補上。',
+          en:
+            'Our first adapter was a single linear layer, and its rare-word error rate was clearly worse than the paper’s. After switching to a convolutional design based on the authors’ released code and retraining stage 1, the no-list results came close to the paper; those are the figures above, computed with the authors’ own scoring script. Stage 2 still has to be rerun on the new stage 1, and the full results with a list will follow.',
+        },
+      },
+    ],
     period: null,
   },
   {
