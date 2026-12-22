@@ -8,6 +8,8 @@
  * 鐵律（來自 PRODUCT.md）：這裡只能寫真的。
  * 沒有的東西 —— 論文發表、效能數字、引用數、獎項、客戶、推薦語 —— 一律不得編造。
  */
+import type { ImageMetadata } from 'astro';
+import espressoStationRender from '../assets/espresso-station-render.png';
 
 export const LOCALES = ['zh-Hant', 'en'] as const;
 export type Locale = (typeof LOCALES)[number];
@@ -60,6 +62,11 @@ export interface WorkEntry {
    * body 是字串就顯示成一段，是陣列就顯示成有順序的步驟。只寫查證過的內容。
    */
   details?: Array<{ heading: Record<Locale, string>; body: Record<Locale, string | string[]> }>;
+  /**
+   * 圖片（可選），放在格子右側，手機在上方，不會被收合淡出。不放圖說（使用者要求），
+   * 模擬圖要在 alt 寫明是模擬圖。
+   */
+  figure?: { src: ImageMetadata; alt: Record<Locale, string> };
 }
 
 export interface ReadingEntry {
@@ -335,6 +342,61 @@ export const WORK: WorkEntry[] = [
     },
     source: null,
     period: { 'zh-Hant': '2026-10 起', en: 'Since October 2026' },
+  },
+  {
+    // 來源：使用者 2026-12-22 用 templates/project-update.md 填好的回傳。Side project，不是主要計畫。
+    // 桌子還沒做：圖是 3D 模擬圖，不是成品照（圖說 2026-12-22 使用者要求拿掉，alt 仍寫明）；尺寸是設計值，不得寫成實測。
+    // 使用者要求：不放任何連結、不寫報價或花費、不寫期間。
+    id: 'espresso-station',
+    status: 'active',
+    primary: false,
+    title: {
+      'zh-Hant': '自製咖啡機桌',
+      en: 'DIY Espresso Station',
+    },
+    summary: {
+      'zh-Hant':
+        '原本的桌面太小，做一杯咖啡要不斷轉身，在不同桌子上使用器具，費時費力又麻煩，所以自己設計、動手做一張咖啡機桌。先建 3D 模型，用房間照片模擬擺放後的實際大小，再整理出採購清單和組裝步驟。桌腳和側板用南方松，桌面用 OSB。目前木料已經量好、切好，準備開始製作。',
+      en:
+        'My old table was too small, so making a coffee meant constantly turning around to use tools spread across different tables, which was slow, tiring, and a hassle. So I’m designing and building my own espresso station. I modeled it in 3D, used a photo of my room to preview it at actual size, then put together a shopping list and assembly steps. The legs and side boards are southern pine, and the top is OSB. The wood is measured and cut, and I’m about to start building.',
+    },
+    source: null,
+    progress: {
+      asOf: '2026-12-22',
+      items: [
+        {
+          state: 'done',
+          text: {
+            'zh-Hant': '規劃木料，並量好、切好',
+            en: 'Planned, measured, and cut the wood',
+          },
+        },
+        {
+          state: 'next',
+          text: {
+            'zh-Hant': '開始製作',
+            en: 'Start building',
+          },
+        },
+      ],
+    },
+    details: [
+      {
+        heading: { 'zh-Hant': '設計尺寸', en: 'Design dimensions' },
+        body: {
+          'zh-Hant': '桌面 75 × 55 cm，桌高約 95.8 cm。這是設計值，不是成品實測。',
+          en: 'Top 75 × 55 cm, height about 95.8 cm. These are design values, not measurements of the finished piece.',
+        },
+      },
+    ],
+    figure: {
+      src: espressoStationRender,
+      alt: {
+        'zh-Hant': '咖啡機桌的 3D 模擬圖：淺色木桌腳與側板、OSB 桌面，桌上放著咖啡機、磨豆機、杯子和填壓器具。',
+        en: '3D render of the espresso station: pale wooden legs and side boards with an OSB top, holding an espresso machine, a grinder, cups and tamping tools.',
+      },
+    },
+    period: null,
   },
   {
     // 來源：使用者 2026-10-18 的回傳；2026-12-22 使用者要求寫得更專業、多寫模型與流程、刪掉中英文判斷。

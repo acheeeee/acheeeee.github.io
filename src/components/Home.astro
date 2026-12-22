@@ -9,6 +9,7 @@
  *   藍色 = 現在的主要計畫（WORK 裡 primary: true 的那一筆，可能沒有）、聯絡。
  *   其他專題、side project、已完成的一律白色。
  */
+import { Image } from 'astro:assets';
 import TopBar from './TopBar.astro';
 import Panel from './Panel.astro';
 import PastedPhoto from './PastedPhoto.astro';
@@ -29,7 +30,8 @@ const sideActive = WORK.filter((w) => w.status === 'active' && !w.primary);
 const closed = WORK.filter((w) => w.status === 'closed');
 
 /* 工作欄。每欄兩格（使用者指定）。
-   第一欄：上面是現在的主要計畫（藍），下面是其他進行中的（例如即時系統，使用者 2026-10-25 指定）。
+   第一欄：上面是現在的主要計畫（藍），下面是第一筆其他進行中的（例如即時系統，使用者 2026-10-25 指定）。
+   第二筆起的其他進行中（例如咖啡機桌）自己排成兩筆一欄，接在第一欄後面，不和已完成的混在一起，已完成的配對才不會被打散。
    沒有主要計畫時，最近完成的那一筆（灰底虛線）留在上面，即時系統才不會自己佔一欄；
    下一筆 primary: true 進來後，它會自動排回後面的已完成欄。
    之後的欄：已完成的兩筆一欄，單數時補一格空白（裡面有小狗），欄底才不會凹一個洞。 */
@@ -39,6 +41,7 @@ type WorkCell =
 
 const lead = primary.length === 0 && sideActive.length > 0 ? closed.slice(0, 1) : [];
 const rest = closed.slice(lead.length);
+const moreActive = sideActive.slice(1);
 
 const workCols: Array<{ cls: string; cells: WorkCell[] }> = [];
 if (primary.length > 0 || sideActive.length > 0) {
@@ -47,23 +50,28 @@ if (primary.length > 0 || sideActive.length > 0) {
     cells: [
       ...primary.map((entry) => ({ kind: 'primary' as const, entry, grow: 1.6 })), // 主力計畫佔比較高
       ...lead.map((entry) => ({ kind: 'closed' as const, entry, grow: 1 })),
-      ...sideActive.map((entry) => ({ kind: 'side' as const, entry, grow: entry.summary[locale] ? 1 : 0 })), // 有說明就和上面那格平分，沒有就貼合內容
+      ...sideActive.slice(0, 1).map((entry) => ({ kind: 'side' as const, entry, grow: entry.summary[locale] ? 1 : 0 })), // 有說明就和上面那格平分，沒有就貼合內容
     ],
   });
 }
-for (let i = 0; i < rest.length; i += 2) {
-  const pair = rest.slice(i, i + 2);
-  workCols.push({
-    cls: i === 0 ? 'col--work' : 'col--closed',
-    cells:
-      pair.length === 2
-        ? pair.map((entry) => ({ kind: 'closed' as const, entry, grow: 1 }))
-        : [
-            { kind: 'closed', entry: pair[0], grow: 0 },
-            { kind: 'filler', grow: 1 },
-          ],
-  });
-}
+const pushPairs = (entries: typeof WORK, kind: 'side' | 'closed') => {
+  for (let i = 0; i < entries.length; i += 2) {
+    const pair = entries.slice(i, i + 2);
+    workCols.push({
+      cls: kind === 'side' || i === 0 ? 'col--work' : 'col--closed',
+      cells:
+        pair.length === 2
+          ? pair.map((entry) => ({ kind, entry, grow: 1 }))
+          : [
+              // 貼合內容；有圖的例外：圖要跟著格高縮放，所以按比例分高度（2.4 讓 1280×720 的空白格剛好站得下小狗）
+              { kind, entry: pair[0], grow: pair[0].figure ? 2.4 : 0 },
+              { kind: 'filler', grow: 1 },
+            ],
+    });
+  }
+};
+pushPairs(moreActive, 'side');
+pushPairs(rest, 'closed');
 
 const L = {
   affiliation: en ? 'affiliation' : '所屬',
@@ -226,7 +234,9 @@ const photoAlt = en
               </Panel>
             ) : (
               <Panel closed={cell.kind === 'closed'} grow={cell.grow} id={primary.length === 0 && c === 0 && i === lead.length && cell.kind === 'side' ? 'work' : undefined}>
-                {/* 放不下的內容先淡出並顯示「⋯」，點這一格往下展開（同閱讀紀錄），見下方腳本的 fold */}
+                {/* 放不下的內容先淡出並顯示「⋯」，點這一格往下展開（同閱讀紀錄），見下方腳本的 fold。
+                    有圖的格子：圖在 .fold 外面，收合時也完整看得到 */}
+                <div class:list={['cell', { 'cell--figure': cell.entry.figure }]}>
                 <div class="fold" data-more="false">
                 <h2 class="h fold__title">
                   <button class="fold__toggle" type="button" aria-expanded="false" aria-controls={`fold-${cell.entry.id}`} disabled>
@@ -253,6 +263,21 @@ const photoAlt = en
                       </div>
                     )}
                   </dl>
+                )}
+                {cell.entry.progress && (
+                  <div class="progress">
+                    <p class="tag progress__head">
+                      {L.progress} · <span class="mono">{cell.entry.progress.asOf}</span>
+                    </p>
+                    <ol class="progress__list">
+                      {cell.entry.progress.items.map((item) => (
+                        <li class="progress__item" data-state={item.state}>
+                          <span class="mono progress__state">{L.state[item.state]}</span>
+                          <span>{item.text[locale]}</span>
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
                 )}
                 {(cell.entry.authors || cell.entry.repo) && (
                   <dl class="fields">
@@ -289,6 +314,17 @@ const photoAlt = en
                 })}
                 </div>
                 <p class="mono fold__more" aria-hidden="true">⋯</p>
+                </div>
+                {cell.entry.figure && (
+                  <Image
+                    class="figure"
+                    src={cell.entry.figure.src}
+                    alt={cell.entry.figure.alt[locale]}
+                    widths={[260, 400, 600, 800]}
+                    sizes="(max-width: 52rem) 50vw, 320px"
+                    style={`--ratio:${(cell.entry.figure.src.height / cell.entry.figure.src.width).toFixed(3)}`}
+                  />
+                )}
                 </div>
               </Panel>
             )
@@ -1080,6 +1116,37 @@ const photoAlt = en
     min-height: 0;
   }
 
+  .cell {
+    height: 100%;
+    min-height: 0;
+  }
+
+  /* 有圖的格子：文字在左、圖在右。圖的大小由格子高度決定，收合時也完整 */
+  .cell--figure {
+    container-type: size;
+    display: flex;
+    gap: var(--space-5);
+  }
+
+  .cell--figure .fold {
+    flex: 1;
+    min-width: 0;
+    height: auto;
+  }
+
+  /* 展開後可以上下捲，字不要貼到捲軸 */
+  :global(.panel[data-open='true']) .cell--figure .fold__body {
+    padding-right: var(--space-3);
+  }
+
+  .figure {
+    flex: none;
+    /* 填滿格子高度；圖的高 ÷ 寬由圖檔尺寸算出（--ratio 寫在元素上） */
+    width: min(22rem, 40cqw, 100cqh / var(--ratio));
+    height: auto;
+    align-self: flex-start;
+  }
+
   .fold__title {
     flex: none;
   }
@@ -1280,7 +1347,16 @@ const photoAlt = en
       width: 50vw;
     }
 
+    /* 手機放不下左右並排：圖在上、文字在下 */
+    .cell--figure {
+      flex-direction: column-reverse;
+      gap: var(--space-4);
+    }
 
+    .figure {
+      width: min(16rem, 50cqh / var(--ratio));
+      align-self: center;
+    }
   }
 </style>
 

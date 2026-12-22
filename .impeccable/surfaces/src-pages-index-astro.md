@@ -76,6 +76,7 @@ unreviewed and undocumented is unfinished; this build ends with the finish revie
 - **2026-12-22，使用者指示**：「即時系統」改名為「即時地震波形接收與 P 波偵測」並補上說明、期間；這格和 COALA 各佔半欄，放不下可以點開。
 - **2026-12-22，使用者指示**：CUSIDE 論文重現成為新的主要計畫（藍色），即時地震那格在它下面；COALA 排到後面和 Audio to Summarize 同一欄。COALA 的實測數字先拿掉，等全部跑完再補。
 - **2026-12-22，使用者指示**：Audio to Summarize 改寫成專業的寫法：概述之後加上模型與處理流程（點開看），刪掉中英文判斷；時數更新為這學期 25 段、約 18 小時。
+- **2026-12-22，使用者指示**：新增 side project「自製咖啡機桌」（白色、進行中），附使用者提供的 3D 模擬圖；圖說先標了非成品照，使用者看過後要求拿掉、把圖放大。放在主要計畫那欄後面自成一欄、下面補空白格（小狗回來了），COALA + Audio to Summarize 的配對不動。
 
 ## Unresolved
 
