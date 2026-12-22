@@ -337,11 +337,11 @@ export const WORK: WorkEntry[] = [
     period: { 'zh-Hant': '2026-10 起', en: 'Since October 2026' },
   },
   {
-    // 來源：使用者 2026-10-18 用 templates/project-update.md 填好的回傳。
-    // 使用者只同意公開「轉錄速度」這個數字（含量測條件）；記憶體用量、錯誤率都不寫。
+    // 來源：使用者 2026-10-18 的回傳；2026-12-22 使用者要求寫得更專業、多寫模型與流程、刪掉中英文判斷。
+    // 時數：機器學習 17 段＋資料庫系統 8 段，共 18 小時 2 分；不含影像處理與實驗室會議兩段中文錄音。
+    // 模型規格讀自本機權重與設定檔，流程對照 src/transcribe.py。
+    // 使用者只同意公開「轉錄速度」這個實測數字（含量測條件）；記憶體用量、錯誤率都不寫。
     // 課堂錄音與逐字稿沒有公開，不得寫成有公開資料集。中文名稱未提供，先用英文原名。
-    // 期間回傳寫「2026-10 起」但狀態是已完成，待使用者確認，先不填。
-    // 2026-10-25 使用者指定：放在原本「即時系統」的位置（黑客松上面）。
     id: 'audio-to-summarize',
     status: 'closed',
     primary: false,
@@ -351,15 +351,45 @@ export const WORK: WorkEntry[] = [
     },
     summary: {
       'zh-Hant':
-        '在 Apple Silicon Mac 上本機批次轉錄課堂錄音的工具，以 MLX 執行 Cohere Transcribe 2B（int8 量化），長音檔在能量最低處切成 35 秒以內的片段。模型本身沒有語言偵測，因此改用中文模式解碼每個檔案的幾段樣本，依漢字比例判斷是英文還是中文授課；中文課保留英文術語、轉為台灣繁體，並移除模型在靜音段產生的重複輸出。輸出附時間標記的逐字稿與字幕，再交給 LLM 整理重點。在 MacBook Pro（M5、32GB）上約 50 倍即時速度：17 段真實課堂錄音（英文與中文授課）共 9 小時 54 分，純轉錄耗時 12 分鐘（不含模型載入與音檔轉檔）。',
+        '在 Apple Silicon Mac 上執行的離線課堂轉錄系統，將長時間錄音批次轉為帶時間標記的逐字稿與字幕，再結合講義，由 Claude 產生課程重點。語音辨識採用 Cohere Transcribe 2B 的 int8 量化版本，以 MLX 在本機推論。這學期共處理 25 段、約 18 小時的英文授課錄音，推論速度約為即時的 50 倍（MacBook Pro M5、32GB，不含模型載入與音檔轉檔）。',
       en:
-        'A tool for batch-transcribing lecture recordings locally on Apple Silicon Macs, running Cohere Transcribe 2B (int8) with MLX and splitting long audio into segments of at most 35 s at low-energy points. Because the model has no language identification, each file is classified as English or Mandarin by decoding a few samples in Mandarin mode and measuring the share of Han characters. Mandarin output keeps English technical terms, is converted to Taiwan Traditional Chinese, and has the repetition loops the model produces on silence removed. The result is a timestamped transcript and subtitle file per recording, ready to hand to an LLM for summarization. About 50× real time on a MacBook Pro (M5, 32 GB): 17 real lecture recordings (English- and Mandarin-taught) totaling 9 h 54 min were transcribed in 12 minutes of decoding time (excluding model loading and audio conversion).',
+        'An offline lecture-transcription system for Apple Silicon Macs. It batch-converts long recordings into timestamped transcripts and subtitles, then combines them with the lecture slides so that Claude can produce study notes. Speech recognition uses the int8-quantised Cohere Transcribe 2B, running locally on MLX. This semester it processed 25 recordings, about 18 hours of English-taught lectures, at roughly 50× real time (MacBook Pro M5, 32 GB; excluding model loading and audio conversion).',
     },
     source: null,
     repo: {
       label: 'acheeeee/audio-to-summarize',
       href: 'https://github.com/acheeeee/audio-to-summarize',
     },
+    details: [
+      {
+        heading: { 'zh-Hant': '模型', en: 'Model' },
+        body: {
+          'zh-Hant':
+            'Cohere Transcribe 為編碼器－解碼器架構，約 20.7 億參數，其中九成以上集中在編碼器：48 層 Fast-Conformer 負責抽取聲學特徵，8 層 Transformer 解碼器負責生成文字。輸入為 128 維的 log-Mel 頻譜，以貪婪解碼輸出含標點的文字。int8 量化後的權重約 2.4 GB，透過 Apple 的 MLX 框架直接在筆電的 GPU 上推論，不需要雲端服務或獨立顯示卡。',
+          en:
+            'Cohere Transcribe is an encoder–decoder model with about 2.07 billion parameters, more than 90% of them in the encoder: 48 Fast-Conformer layers extract acoustic features, and an 8-layer Transformer decoder generates the text. The input is a 128-bin log-Mel spectrogram, and greedy decoding produces punctuated text. Quantised to int8, the weights take about 2.4 GB and run on the laptop’s own GPU through Apple’s MLX framework, with no cloud service or discrete graphics card.',
+        },
+      },
+      {
+        heading: { 'zh-Hant': '處理流程', en: 'Pipeline' },
+        body: {
+          'zh-Hant': [
+            '匯入：依錄音開始時間比對課表，將語音備忘錄自動歸類至對應課程。',
+            '前處理：統一轉為 16 kHz 單聲道，再依能量切段。每段上限 35 秒，並在最後 5 秒內選擇能量最低的位置切開，降低切斷字詞的機會。',
+            '語音辨識：逐段推論，並保留每段的起訖時間，供逐字稿與字幕對齊。',
+            '後處理：偵測並移除連續重複的片段，這是模型在靜音或雜訊區段偶爾出現的錯誤輸出。',
+            '重點整理：輸出逐字稿與 SRT 字幕，搭配從講義 PDF 逐頁抽取的文字交由 Claude 整理，並藉由講義修正辨識錯誤的專有名詞。',
+          ],
+          en: [
+            'Import: each voice memo is matched against the class timetable by its start time and filed under the right course.',
+            'Preprocessing: audio is converted to 16 kHz mono and segmented by energy. Segments are capped at 35 seconds, with the cut placed at the lowest-energy point in the final 5 seconds to avoid splitting words.',
+            'Recognition: segments are transcribed one by one, keeping their start and end times so transcripts and subtitles stay aligned.',
+            'Post-processing: back-to-back repeated phrases, which the model occasionally produces on silence or noise, are detected and removed.',
+            'Summarising: the transcript and SRT subtitles are paired with text extracted page by page from the lecture PDFs. Claude writes the notes and uses the slides to correct misrecognised technical terms.',
+          ],
+        },
+      },
+    ],
     period: null,
   },
   {
