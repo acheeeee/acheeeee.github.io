@@ -58,7 +58,6 @@ web
 
 **明確未定**
 
-- 即時系統的正式名稱與範圍。
 - 「讀過的論文」要公開到什麼程度（條目清單／完整筆記）。
 
 **已確認不做**
@@ -78,8 +77,13 @@ web
 
 **進行中**
 
-- 一個即時系統（開發中；正式名稱與範圍未定）。
-- 下一篇論文的實作，會是新的主要計畫；**名稱與說明待提供，不要自己填**（使用者 2026-12-22）。
+- **即時地震波形接收與 P 波偵測**（原「即時系統」，使用者 2026-12-22 用問卷回傳；2026-10 起）：透過 MQTT 即時接收 P-Alert 地震網的三軸加速度波形，逐站偵測 P 波到時，之後要作為地震預警模型的輸入。偵測方法可切換：帶通濾波＋STA/LTA、EQTransformer。沒有公開程式碼。
+  可公開的數字**只有接收量**：679 個測站、約每秒 2,000 個封包（2026-12-16 實測，接收 20 秒）。這不是偵測準確度。
+  **還沒做到，不得寫成完成**：EQTransformer 只完成整合、還沒接即時資料跑過；偵測結果還沒送到下游的預警模型；P 波偵測準確度還沒評估，不寫任何準確度或「預期可達」。組員正在用台灣資料重新訓練 EQTransformer，權重與訓練資料等使用者更新後再補。不得寫出伺服器位址、帳號、MQTT topic 或內部路徑。
+- **CUSIDE 論文重現**（使用者 2026-12-22 用問卷回傳，**現在的主要計畫**）：
+  Keyu An, Huahuan Zheng, Zhijian Ou, Hongyu Xiang, Ke Ding, Guanglu Wan，
+  *CUSIDE: Chunking, Simulating Future Context and Decoding for Streaming ASR*，Interspeech 2022，arXiv:2203.16758（已對照 arXiv）。這是**重現別人的論文**，不得寫成自己的論文。
+  目標：在中文語料 AISHELL-1 上完整重現。進度（2026-12-22）：論文的設定、目標數字與圖表已整理；正在規劃實作流程；接下來開始實作。**還沒有任何實驗結果**，也不要引用論文的錯誤率，以免被當成自己的結果。程式碼 repo 待提供。
 
 **已完成**
 
@@ -87,7 +91,7 @@ web
   Jhih-Rong Guo, Bi-Cheng Yan, Tien-Hong Lo, Berlin Chen（National Taiwan Normal University），
   *COALA: Robust Contextualized Speech-augmented Language Modeling for ASR via Contrastive Regularizer and Biasing Score Estimation*，
   arXiv:2607.08117。這是**重現別人的論文**，不得寫成自己的論文。Repo：`https://github.com/acheeeee/COALA_reproduce`（公開）。
-  **數字先不公開**（使用者 2026-12-22）：等 Conv 版全部跑完、評分套件的版本確認過，才把數字放回網站。以下是當時回傳的數字，可能小幅變動，在那之前**不得**寫上網站：不給候選詞清單（w/o Biasing）時，罕見詞錯誤率 B-WER 在 LibriSpeech test-clean 為 23.39%（論文 23.39%）、test-other 為 39.09%（論文 39.49%）；模型約 793M 參數（論文 777M）。條件：LibriSpeech 960 小時訓練、用論文作者的評分程式計算。提到這組數字時要一起寫模型比較大，**不得**寫成「全面追平」或「超越論文」。
+  **數字先不公開**（使用者 2026-12-22）：等 Conv 版全部跑完、評分套件的版本確認過，才把數字放回網站。2026-12-22 已用官方指定的 `whisper_normalizer` 0.0.3 重算為 **23.40%／39.10%**，之後以這組為準，test-clean 寫「和論文幾乎相同」、不寫「同為 23.39」。以下是原本回傳的數字，在全部跑完之前**不得**寫上網站：不給候選詞清單（w/o Biasing）時，罕見詞錯誤率 B-WER 在 LibriSpeech test-clean 為 23.39%（論文 23.39%）、test-other 為 39.09%（論文 39.49%）；模型約 793M 參數（論文 777M）。條件：LibriSpeech 960 小時訓練、用論文作者的評分程式計算。提到這組數字時要一起寫模型比較大，**不得**寫成「全面追平」或「超越論文」。
   實際做法（2026-12-22 依 repo 程式碼與實驗紀錄整理，網站的詳細段落以此為準）：Whisper-large-v2 encoder（636.8M，凍結）＋ SmolLM2-135M-Instruct（134.5M，凍結）；**Conv 轉接器**（20.96M，三層卷積＋MLP＋兩層 Conv-Branchformer，參考論文作者公開的程式）、字元 CTC、兩組 LoRA（轉寫、打分）、打分用兩層 MLP。第一階段每句 10 個候選詞（最多 5 個有出現），第二階段每句 120 個、DPD-Loss；推論取前 10 名且要高過 `<unbiased>` 門檻。
   **還沒完成**：上面的 B-WER 是 Conv 版「不給清單」的結果；第二階段還沒接上 Conv 的第一階段重練，有清單的完整結果還沒有，**不得**拿舊的 Linear 版數字混著寫。使用者 2026-12-22 要求重跑並上傳，由 `~/Desktop/Paper/COALA_reproduce` 的 session「COALA Conv 版完整實驗與上傳」處理；GitHub 目前公開的 `RESULTS.md` 仍是 Linear 版（同條件 34.51%／49.46%）。跑完後把數字放回說明，並更新網站的「目前的進度」段落。
 - **2026 新北市 AI 智慧城市黑客松競賽**，未獲獎。使用者決定頁面上**不特別寫出**「未獲獎」；但仍**不得**用任何措辭讓它讀起來像得獎、入圍或獲獎。

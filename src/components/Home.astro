@@ -45,9 +45,9 @@ if (primary.length > 0 || sideActive.length > 0) {
   workCols.push({
     cls: primary.length > 0 ? 'col--primary' : 'col--work',
     cells: [
-      ...primary.map((entry) => ({ kind: 'primary' as const, entry, grow: 1 })),
+      ...primary.map((entry) => ({ kind: 'primary' as const, entry, grow: 1.6 })), // 主力計畫佔比較高
       ...lead.map((entry) => ({ kind: 'closed' as const, entry, grow: 1 })),
-      ...sideActive.map((entry) => ({ kind: 'side' as const, entry, grow: 0 })),
+      ...sideActive.map((entry) => ({ kind: 'side' as const, entry, grow: entry.summary[locale] ? 1 : 0 })), // 有說明就和上面那格平分，沒有就貼合內容
     ],
   });
 }
@@ -224,19 +224,8 @@ const photoAlt = en
                   <p class="mono fold__more" aria-hidden="true">⋯</p>
                 </div>
               </Panel>
-            ) : cell.kind === 'side' ? (
-              <Panel grow={cell.grow} id={primary.length === 0 && c === 0 && i === lead.length ? 'work' : undefined}>
-                <h2 class="h">{cell.entry.title[locale]}</h2>
-                {cell.entry.summary[locale] && <p class="body body--sm">{cell.entry.summary[locale]}</p>}
-                <dl class="fields">
-                  <div class="fields__row">
-                    <dt class="tag">{L.status}</dt>
-                    <dd class="mono fields__val fields__val--mono">{t.statusLabel.active}</dd>
-                  </div>
-                </dl>
-              </Panel>
             ) : (
-              <Panel closed grow={cell.grow}>
+              <Panel closed={cell.kind === 'closed'} grow={cell.grow} id={primary.length === 0 && c === 0 && i === lead.length && cell.kind === 'side' ? 'work' : undefined}>
                 {/* 放不下的內容先淡出並顯示「⋯」，點這一格往下展開（同閱讀紀錄），見下方腳本的 fold */}
                 <div class="fold" data-more="false">
                 <h2 class="h fold__title">
@@ -250,23 +239,39 @@ const photoAlt = en
                 </h2>
                 <div class="fold__body" id={`fold-${cell.entry.id}`}>
                 {cell.entry.summary[locale] && <p class="body body--sm">{cell.entry.summary[locale]}</p>}
-                {/* 不標「已完成」：灰底虛線框本身就說明了（使用者要求，寫出來代表設計失敗） */}
-                <dl class="fields">
-                  {cell.entry.authors && (
+                {/* 不標「已完成」：灰底虛線框本身就說明了（使用者要求，寫出來代表設計失敗）；進行中的才寫狀態 */}
+                {cell.kind === 'side' && (
+                  <dl class="fields fields--row">
                     <div class="fields__row">
-                      <dt class="tag">{L.authors}</dt>
-                      <dd class="fields__val">{cell.entry.authors}</dd>
+                      <dt class="tag">{L.status}</dt>
+                      <dd class="mono fields__val fields__val--mono">{t.statusLabel.active}</dd>
                     </div>
-                  )}
-                  {cell.entry.repo && (
-                    <div class="fields__row">
-                      <dt class="tag">{L.repo}</dt>
-                      <dd class="fields__val">
-                        <a href={cell.entry.repo.href} rel="noopener noreferrer" target="_blank">{cell.entry.repo.label}</a>
-                      </dd>
-                    </div>
-                  )}
-                </dl>
+                    {cell.entry.period && (
+                      <div class="fields__row">
+                        <dt class="tag">{t.periodLabel}</dt>
+                        <dd class="mono fields__val fields__val--mono">{cell.entry.period[locale]}</dd>
+                      </div>
+                    )}
+                  </dl>
+                )}
+                {(cell.entry.authors || cell.entry.repo) && (
+                  <dl class="fields">
+                    {cell.entry.authors && (
+                      <div class="fields__row">
+                        <dt class="tag">{L.authors}</dt>
+                        <dd class="fields__val">{cell.entry.authors}</dd>
+                      </div>
+                    )}
+                    {cell.entry.repo && (
+                      <div class="fields__row">
+                        <dt class="tag">{L.repo}</dt>
+                        <dd class="fields__val">
+                          <a href={cell.entry.repo.href} rel="noopener noreferrer" target="_blank">{cell.entry.repo.label}</a>
+                        </dd>
+                      </div>
+                    )}
+                  </dl>
+                )}
                 {cell.entry.details?.map((d) => {
                   const body = d.body[locale];
                   return (

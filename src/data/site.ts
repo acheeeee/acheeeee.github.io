@@ -189,6 +189,57 @@ export const STRINGS: Record<Locale, Strings> = {
  */
 export const WORK: WorkEntry[] = [
   {
+    // 來源：使用者 2026-12-22 用 templates/project-update.md 填好的回傳。
+    // 這是重現別人的論文（原標題 CUSIDE: Chunking, Simulating Future Context and Decoding for Streaming ASR，
+    // Interspeech 2022），不得寫成自己的論文；原作者放在 source，不放 authors。
+    // 還沒有任何實驗結果，不要引用論文的錯誤率。
+    id: 'cuside',
+    status: 'active',
+    primary: true,
+    title: {
+      'zh-Hant': 'CUSIDE 論文重現',
+      en: 'Reproducing CUSIDE',
+    },
+    summary: {
+      'zh-Hant':
+        '串流語音辨識多聽一點後面的聲音會更準，但等待就會增加延遲。CUSIDE 不等未來的聲音，改用一個輕量網路從已經聽到的內容模擬出接下來的頻譜，接在目前這段語音後面一起辨識。目標是在中文語料 AISHELL-1 上完整重現這篇論文，目前在規劃實作流程。',
+      en:
+        'Streaming speech recognisers are more accurate when they can hear a little of what comes next, but waiting for it adds latency. Instead of waiting, CUSIDE uses a lightweight network to simulate the upcoming spectrogram from what has already been heard, and appends it to the current chunk for recognition. The goal is a full reproduction of the paper on AISHELL-1, a Mandarin corpus; the implementation is currently being planned.',
+    },
+    source: {
+      label: 'An, Zheng, Ou, Xiang, Ding & Wan · arXiv:2203.16758',
+      href: 'https://arxiv.org/abs/2203.16758',
+    },
+    progress: {
+      asOf: '2026-12-22',
+      items: [
+        {
+          state: 'done',
+          text: {
+            'zh-Hant': '整理論文的實驗設定、目標數字與原始圖表',
+            en: 'Collected the paper’s experiment settings, target numbers and original figures',
+          },
+        },
+        {
+          state: 'now',
+          text: {
+            'zh-Hant': '規劃實作流程與步驟',
+            en: 'Planning the implementation, step by step',
+          },
+        },
+        {
+          state: 'next',
+          text: {
+            'zh-Hant': '依規劃開始實作',
+            en: 'Start implementing the plan',
+          },
+        },
+      ],
+    },
+    repo: null, // 待提供
+    period: null,
+  },
+  {
     // 來源：使用者 2026-12-22 用 templates/project-update.md 填好的回傳（結案）。
     // 進度清單已移除。使用者同一天改要詳細一點：方法、實際使用的模型、流程都寫在 details，
     // 依 COALA_reproduce 的程式碼與實驗紀錄整理（Conv 轉接器版）。
@@ -265,19 +316,25 @@ export const WORK: WorkEntry[] = [
     period: null,
   },
   {
+    // 來源：使用者 2026-12-22 用 templates/project-update.md 填好的回傳。
+    // EQTransformer 只完成整合，還沒接即時資料跑過；偵測結果還沒送到下游的預警模型；準確度還沒評估——都不要寫成已完成。
+    // 數字是接收量，不是偵測準確度。組員正在重新訓練 EQTransformer，權重與訓練資料等使用者更新後再補。
+    // 不寫伺服器位址、帳號、MQTT topic 或內部路徑。
     id: 'realtime',
     status: 'active',
     primary: false,
     title: {
-      'zh-Hant': '即時系統（開發中）',
-      en: 'Real-time system (in development)',
+      'zh-Hant': '即時地震波形接收與 P 波偵測',
+      en: 'Real-time Seismic Waveform Ingestion and P-wave Picking',
     },
     summary: {
-      'zh-Hant': '',
-      en: '',
+      'zh-Hant':
+        '透過 MQTT 即時接收 P-Alert 地震網的三軸加速度波形，逐站偵測 P 波到時，之後要作為地震預警模型的輸入。偵測有兩種可切換的方法：帶通濾波加 STA/LTA，以及深度學習模型 EQTransformer。STA/LTA 已接上即時資料試跑，EQTransformer 已整合進同一套流程。即時接收 679 個測站，約每秒 2,000 個封包（2026-12-16 實測，接收 20 秒）。',
+      en:
+        'Receives three-component acceleration waveforms from the P-Alert seismic network in real time over MQTT and picks P-wave arrivals station by station, intended as input for a downstream earthquake early warning model. Two interchangeable pickers are available: band-pass filtering with STA/LTA, and the deep-learning model EQTransformer. STA/LTA has had a trial run on the live stream, and EQTransformer is integrated into the same pipeline. It receives 679 stations live, about 2,000 packets per second (measured over 20 seconds on 2026-12-16).',
     },
     source: null,
-    period: null,
+    period: { 'zh-Hant': '2026-10 起', en: 'Since October 2026' },
   },
   {
     // 來源：使用者 2026-10-18 用 templates/project-update.md 填好的回傳。
