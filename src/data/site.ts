@@ -342,6 +342,36 @@ export const WORK: WorkEntry[] = [
  */
 export const READING: ReadingEntry[] = [
   {
+    // 2026-12-22 加入；標題、作者、年份對照 arXiv 摘要頁（v1 2020-12-10，未標投稿出處）
+    id: 'zhang-u2-2020',
+    title: 'Unified Streaming and Non-streaming Two-pass End-to-end Model for Speech Recognition',
+    authors: 'Zhang et al.',
+    venue: 'arXiv',
+    year: '2020',
+    href: 'https://arxiv.org/abs/2012.05481',
+    state: 'read',
+  },
+  {
+    // 2026-12-22 加入；對照 arXiv 摘要頁與 Crossref（10.21437/Interspeech.2022-11214）
+    id: 'an-cuside-2022',
+    title: 'CUSIDE: Chunking, Simulating Future Context and Decoding for Streaming ASR',
+    authors: 'An et al.',
+    venue: 'Interspeech',
+    year: '2022',
+    href: 'https://arxiv.org/abs/2203.16758',
+    state: 'read',
+  },
+  {
+    // 2026-12-22 加入；對照原文 PDF 與 Crossref
+    id: 'hui-lidar-registration-2025',
+    title: 'Multisource LiDAR Point Cloud Registration Method Based on Progressive Optimization of Triangular Mesh Similarity in Forest Environments',
+    authors: 'Hui et al.',
+    venue: 'IEEE JSTARS',
+    year: '2025',
+    href: 'https://doi.org/10.1109/JSTARS.2025.3628445',
+    state: 'read',
+  },
+  {
     // 2026-10-16 加入；標題、作者、年份對照 arXiv 摘要頁（v1 2026-05-18，未標投稿出處）
     id: 'tsai-ctc-word-spotting-2026',
     title: 'Contextual Biasing for Streaming ASR via CTC-based Word Spotting',
