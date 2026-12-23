@@ -49,7 +49,7 @@ export interface WorkEntry {
   /** 額外連結，例如專題的程式碼 repo；沒有就設 null */
   repo?: { label: string; href: string } | null;
   title: Record<Locale, string>;
-  /** 一句話說明。留空字串就不渲染，不會留下空殼。 */
+  /** 說明：在做什麼、怎麼做。不寫進度（使用者要求），進度只寫在 progress。留空字串就不渲染，不會留下空殼。 */
   summary: Record<Locale, string>;
   /** 引用來源；沒有就設 null */
   source: { label: string; href: string } | null;
@@ -142,7 +142,7 @@ export const STRINGS: Record<Locale, Strings> = {
       reading: '閱讀紀錄',
       contact: '聯絡',
     },
-    statusLabel: { active: '進行中 · 未收尾', closed: '已完成' },
+    statusLabel: { active: '進行中', closed: '已完成' },
     periodLabel: '期間',
     sourceLabel: '出處',
     readingEmpty: '尚未登錄條目。讀過的論文會逐筆記在這裡。',
@@ -178,7 +178,7 @@ export const STRINGS: Record<Locale, Strings> = {
       reading: 'Reading log',
       contact: 'Contact',
     },
-    statusLabel: { active: 'open · no end boundary', closed: 'closed' },
+    statusLabel: { active: 'in progress', closed: 'completed' },
     periodLabel: 'period',
     sourceLabel: 'source',
     readingEmpty: 'No entries logged yet. Papers I read get recorded here one by one.',
@@ -345,7 +345,7 @@ export const WORK: WorkEntry[] = [
   },
   {
     // 來源：使用者 2026-12-22 用 templates/project-update.md 填好的回傳。Side project，不是主要計畫。
-    // 桌子還沒做：圖是 3D 模擬圖，不是成品照（圖說 2026-12-22 使用者要求拿掉，alt 仍寫明）；尺寸是設計值，不得寫成實測。
+    // 桌子還沒做：圖是 3D 模擬圖，不是成品照（圖說 2026-12-22 使用者要求拿掉，alt 仍寫明）；尺寸是設計值，標題「設計尺寸」就是標示（使用者 2026-12-22 要求拿掉另外的說明句），不得寫成實測。
     // 使用者要求：不放任何連結、不寫報價或花費、不寫期間。
     id: 'espresso-station',
     status: 'active',
@@ -356,9 +356,9 @@ export const WORK: WorkEntry[] = [
     },
     summary: {
       'zh-Hant':
-        '原本的桌面太小，做一杯咖啡要不斷轉身，在不同桌子上使用器具，費時費力又麻煩，所以自己設計、動手做一張咖啡機桌。先建 3D 模型，用房間照片模擬擺放後的實際大小，再整理出採購清單和組裝步驟。桌腳和側板用南方松，桌面用 OSB。目前木料已經量好、切好，準備開始製作。',
+        '原本的桌面太小，做一杯咖啡要不斷轉身，在不同桌子上使用器具，費時費力又麻煩，所以自己設計、動手做一張咖啡機桌。先建 3D 模型，用房間照片模擬擺放後的實際大小，再整理出採購清單和組裝步驟。桌腳和側板用南方松，桌面用 OSB。',
       en:
-        'My old table was too small, so making a coffee meant constantly turning around to use tools spread across different tables, which was slow, tiring, and a hassle. So I’m designing and building my own espresso station. I modeled it in 3D, used a photo of my room to preview it at actual size, then put together a shopping list and assembly steps. The legs and side boards are southern pine, and the top is OSB. The wood is measured and cut, and I’m about to start building.',
+        'My old table was too small, so making a coffee meant constantly turning around to use tools spread across different tables, which was slow, tiring, and a hassle. So I’m designing and building my own espresso station. I modeled it in 3D, used a photo of my room to preview it at actual size, then put together a shopping list and assembly steps. The legs and side boards are southern pine, and the top is OSB.',
     },
     source: null,
     progress: {
@@ -367,8 +367,8 @@ export const WORK: WorkEntry[] = [
         {
           state: 'done',
           text: {
-            'zh-Hant': '規劃木料，並量好、切好',
-            en: 'Planned, measured, and cut the wood',
+            'zh-Hant': '規劃木料，並測量適當尺寸、交由木材廠裁切完成',
+            en: 'Planned the wood, measured suitable dimensions, and had it cut at a lumber yard',
           },
         },
         {
@@ -384,8 +384,8 @@ export const WORK: WorkEntry[] = [
       {
         heading: { 'zh-Hant': '設計尺寸', en: 'Design dimensions' },
         body: {
-          'zh-Hant': '桌面 75 × 55 cm，桌高約 95.8 cm。這是設計值，不是成品實測。',
-          en: 'Top 75 × 55 cm, height about 95.8 cm. These are design values, not measurements of the finished piece.',
+          'zh-Hant': '桌面 75 × 55 cm，桌高約 95.8 cm。',
+          en: 'Top 75 × 55 cm, height about 95.8 cm.',
         },
       },
     ],
