@@ -39,12 +39,14 @@ export interface WorkEntry {
    */
   primary: boolean;
   /**
-   * 進度條目（可選）。一行一件事，寫做了什麼、不寫用了哪個套件。
-   * done: 完成 | now: 進行中 | next: 接下來。asOf 是最後更新日期。
+   * 進度（可選，進行中的才有）。固定兩欄，各一句話（使用者要求，不要拆成多條）：
+   * done 已完成：重點總結到目前為止做完的所有事，每次更新就改寫這一句，不往下加條目。
+   * now 進行中：現在和接下來準備做的事。asOf 是最後更新日期。
    */
   progress?: {
     asOf: string;
-    items: Array<{ state: 'done' | 'now' | 'next'; text: Record<Locale, string> }>;
+    done: Record<Locale, string>;
+    now: Record<Locale, string>;
   };
   /** 額外連結，例如專題的程式碼 repo；沒有就設 null */
   repo?: { label: string; href: string } | null;
@@ -209,9 +211,9 @@ export const WORK: WorkEntry[] = [
     },
     summary: {
       'zh-Hant':
-        '串流語音辨識多聽一點後面的聲音會更準，但等待就會增加延遲。CUSIDE 不等未來的聲音，改用一個輕量網路從已經聽到的內容模擬出接下來的頻譜，接在目前這段語音後面一起辨識。目標是在中文語料 AISHELL-1 上完整重現這篇論文，目前在規劃實作流程。',
+        '串流語音辨識多聽一點後面的聲音會更準，但等待就會增加延遲。CUSIDE 不等未來的聲音，改用一個輕量網路從已經聽到的內容模擬出接下來的頻譜，接在目前這段語音後面一起辨識。目標是在中文語料 AISHELL-1 上完整重現這篇論文。',
       en:
-        'Streaming speech recognisers are more accurate when they can hear a little of what comes next, but waiting for it adds latency. Instead of waiting, CUSIDE uses a lightweight network to simulate the upcoming spectrogram from what has already been heard, and appends it to the current chunk for recognition. The goal is a full reproduction of the paper on AISHELL-1, a Mandarin corpus; the implementation is currently being planned.',
+        'Streaming speech recognisers are more accurate when they can hear a little of what comes next, but waiting for it adds latency. Instead of waiting, CUSIDE uses a lightweight network to simulate the upcoming spectrogram from what has already been heard, and appends it to the current chunk for recognition. The goal is a full reproduction of the paper on AISHELL-1, a Mandarin corpus.',
     },
     source: {
       label: 'An, Zheng, Ou, Xiang, Ding & Wan · arXiv:2203.16758',
@@ -219,29 +221,14 @@ export const WORK: WorkEntry[] = [
     },
     progress: {
       asOf: '2026-12-22',
-      items: [
-        {
-          state: 'done',
-          text: {
-            'zh-Hant': '整理論文的實驗設定、目標數字與原始圖表',
-            en: 'Collected the paper’s experiment settings, target numbers and original figures',
-          },
-        },
-        {
-          state: 'now',
-          text: {
-            'zh-Hant': '規劃實作流程與步驟',
-            en: 'Planning the implementation, step by step',
-          },
-        },
-        {
-          state: 'next',
-          text: {
-            'zh-Hant': '依規劃開始實作',
-            en: 'Start implementing the plan',
-          },
-        },
-      ],
+      done: {
+        'zh-Hant': '整理好論文的實驗設定、目標數字與原始圖表。',
+        en: 'Collected the paper’s experiment settings, target numbers and original figures.',
+      },
+      now: {
+        'zh-Hant': '規劃實作流程，接著開始實作。',
+        en: 'Planning the implementation, then starting to build it.',
+      },
     },
     repo: null, // 待提供
     period: null,
@@ -336,11 +323,22 @@ export const WORK: WorkEntry[] = [
     },
     summary: {
       'zh-Hant':
-        '透過 MQTT 即時接收 P-Alert 地震網的三軸加速度波形，逐站偵測 P 波到時，之後要作為地震預警模型的輸入。偵測有兩種可切換的方法：帶通濾波加 STA/LTA，以及深度學習模型 EQTransformer。STA/LTA 已接上即時資料試跑，EQTransformer 已整合進同一套流程。即時接收 679 個測站，約每秒 2,000 個封包（2026-12-16 實測，接收 20 秒）。',
+        '透過 MQTT 即時接收 P-Alert 地震網的三軸加速度波形，逐站偵測 P 波到時，之後要作為地震預警模型的輸入。偵測有兩種可切換的方法：帶通濾波加 STA/LTA，以及深度學習模型 EQTransformer。即時接收 679 個測站，約每秒 2,000 個封包（2026-12-16 實測，接收 20 秒）。',
       en:
-        'Receives three-component acceleration waveforms from the P-Alert seismic network in real time over MQTT and picks P-wave arrivals station by station, intended as input for a downstream earthquake early warning model. Two interchangeable pickers are available: band-pass filtering with STA/LTA, and the deep-learning model EQTransformer. STA/LTA has had a trial run on the live stream, and EQTransformer is integrated into the same pipeline. It receives 679 stations live, about 2,000 packets per second (measured over 20 seconds on 2026-12-16).',
+        'Receives three-component acceleration waveforms from the P-Alert seismic network in real time over MQTT and picks P-wave arrivals station by station, intended as input for a downstream earthquake early warning model. Two interchangeable pickers are available: band-pass filtering with STA/LTA, and the deep-learning model EQTransformer. It receives 679 stations live, about 2,000 packets per second (measured over 20 seconds on 2026-12-16).',
     },
     source: null,
+    progress: {
+      asOf: '2026-12-22',
+      done: {
+        'zh-Hant': '接通即時波形接收，STA/LTA 已用即時資料試跑，EQTransformer 已整合進同一套流程。',
+        en: 'Live waveform ingestion is running, STA/LTA has had a trial run on the live stream, and EQTransformer is integrated into the same pipeline.',
+      },
+      now: {
+        'zh-Hant': '準備把偵測到的 P 波到時接到地震預警模型。',
+        en: 'Preparing to feed the P-wave picks into the earthquake early warning model.',
+      },
+    },
     period: { 'zh-Hant': '2026-10 起', en: 'Since October 2026' },
   },
   {
@@ -363,22 +361,14 @@ export const WORK: WorkEntry[] = [
     source: null,
     progress: {
       asOf: '2026-12-22',
-      items: [
-        {
-          state: 'done',
-          text: {
-            'zh-Hant': '規劃木料，並測量適當尺寸、交由木材廠裁切完成',
-            en: 'Planned the wood, measured suitable dimensions, and had it cut at a lumber yard',
-          },
-        },
-        {
-          state: 'next',
-          text: {
-            'zh-Hant': '開始製作',
-            en: 'Start building',
-          },
-        },
-      ],
+      done: {
+        'zh-Hant': '規劃木料、量好尺寸，並由木材廠裁切完成。',
+        en: 'Planned the wood, settled the dimensions, and had it cut at a lumber yard.',
+      },
+      now: {
+        'zh-Hant': '準備開始製作。',
+        en: 'Getting ready to build.',
+      },
     },
     details: [
       {

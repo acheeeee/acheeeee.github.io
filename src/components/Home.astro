@@ -91,9 +91,11 @@ const L = {
   current: en ? 'current' : '就讀中',
   progress: en ? 'progress' : '進度',
   state: en
-    ? { done: 'done', now: 'now', next: 'next' }
-    : { done: '完成', now: '進行中', next: '接下來' },
+    ? { done: 'done', now: 'in progress' }
+    : { done: '已完成', now: '進行中' },
 };
+/* 進度固定兩欄：已完成（總結）與進行中 */
+const PROGRESS_ROWS = ['done', 'now'] as const;
 
 
 const photoAlt = en
@@ -218,14 +220,14 @@ const photoAlt = en
                         <p class="tag progress__head">
                           {L.progress} · <span class="mono">{cell.entry.progress.asOf}</span>
                         </p>
-                        <ol class="progress__list">
-                          {cell.entry.progress.items.map((item) => (
-                            <li class="progress__item" data-state={item.state}>
-                              <span class="mono progress__state">{L.state[item.state]}</span>
-                              <span>{item.text[locale]}</span>
+                        <ul class="progress__list">
+                          {PROGRESS_ROWS.map((state) => (
+                            <li class="progress__item" data-state={state}>
+                              <span class="mono progress__state">{L.state[state]}</span>
+                              <span>{cell.entry.progress![state][locale]}</span>
                             </li>
                           ))}
-                        </ol>
+                        </ul>
                       </div>
                     )}
                   </div>
@@ -269,14 +271,14 @@ const photoAlt = en
                     <p class="tag progress__head">
                       {L.progress} · <span class="mono">{cell.entry.progress.asOf}</span>
                     </p>
-                    <ol class="progress__list">
-                      {cell.entry.progress.items.map((item) => (
-                        <li class="progress__item" data-state={item.state}>
-                          <span class="mono progress__state">{L.state[item.state]}</span>
-                          <span>{item.text[locale]}</span>
+                    <ul class="progress__list">
+                      {PROGRESS_ROWS.map((state) => (
+                        <li class="progress__item" data-state={state}>
+                          <span class="mono progress__state">{L.state[state]}</span>
+                          <span>{cell.entry.progress![state][locale]}</span>
                         </li>
                       ))}
-                    </ol>
+                    </ul>
                   </div>
                 )}
                 {(cell.entry.authors || cell.entry.repo) && (
@@ -1026,7 +1028,7 @@ const photoAlt = en
     overflow-wrap: anywhere;
   }
 
-  /* ---- 進度：一行一件事，狀態在左、內容在右 ---- */
+  /* ---- 進度：固定兩行（已完成、進行中），狀態在左、內容在右 ---- */
   .progress {
     margin-top: var(--space-4);
   }
@@ -1036,6 +1038,9 @@ const photoAlt = en
   }
 
   .progress__list {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    column-gap: var(--space-4);
     margin: 0;
     padding: 0;
     list-style: none;
@@ -1043,8 +1048,8 @@ const photoAlt = en
 
   .progress__item {
     display: grid;
-    grid-template-columns: 4.25rem 1fr;
-    gap: var(--space-3);
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
     align-items: baseline;
     padding-block: 0.35rem;
     border-top: var(--hairline) solid color-mix(in oklab, currentColor 22%, transparent);
@@ -1059,13 +1064,9 @@ const photoAlt = en
     opacity: 0.72;
   }
 
-  /* 進行中那一行最亮，接下來的最淡 */
+  /* 進行中那一行最亮 */
   .progress__item[data-state='now'] .progress__state {
     opacity: 1;
-  }
-
-  .progress__item[data-state='next'] {
-    opacity: 0.72;
   }
 
   /* 藍色格裡的次要文字與線（data-accent 在 Panel 渲染的元素上，所以用 :global 指定祖先） */
